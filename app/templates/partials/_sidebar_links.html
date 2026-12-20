@@ -1,0 +1,67 @@
+<div class="d-flex flex-column h-100">
+  {% if current_user.role == 'customer' %}
+    <div class="sidebar-section-label">Customer Menu</div>
+    <nav class="nav flex-column flex-grow-1" aria-label="Customer sidebar">
+      <a class="sidebar-nav-link {% if request.endpoint == 'customer.dashboard' %}active{% endif %}" href="{{ url_for('customer.dashboard') }}">
+        <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+      </a>
+      <a class="sidebar-nav-link {% if request.blueprint == 'photographers' %}active{% endif %}" href="{{ url_for('photographers.listing') }}">
+        <i class="bi bi-camera"></i><span>Photographers</span>
+      </a>
+      <a class="sidebar-nav-link {% if request.endpoint == 'customer.bookings_view' %}active{% endif %}" href="{{ url_for('customer.bookings_view') }}">
+        <i class="bi bi-calendar2-check"></i><span>My Bookings</span>
+      </a>
+      <a class="sidebar-nav-link {% if request.endpoint == 'customer.favorites' %}active{% endif %}" href="{{ url_for('customer.favorites') }}">
+        <i class="bi bi-heart"></i><span>Favorites</span>
+        {% if favorite_ids %}<span class="badge rounded-pill bg-warning text-dark ms-auto">{{ favorite_ids|length }}</span>{% endif %}
+      </a>
+      <a class="sidebar-nav-link {% if request.endpoint == 'customer.notifications' %}active{% endif %}" href="{{ url_for('customer.notifications') }}">
+        <i class="bi bi-bell"></i><span>Notifications</span>
+      </a>
+      <a class="sidebar-nav-link {% if request.endpoint == 'customer.profile' %}active{% endif %}" href="{{ url_for('customer.profile') }}">
+        <i class="bi bi-person"></i><span>My Profile</span>
+      </a>
+      <a class="sidebar-nav-link {% if request.endpoint == 'customer.settings' %}active{% endif %}" href="{{ url_for('customer.settings') }}">
+        <i class="bi bi-gear"></i><span>Settings</span>
+      </a>
+    </nav>
+  {% elif current_user.role == 'photographer' %}
+    <div class="sidebar-section-label">Photographer Menu</div>
+    <nav class="nav flex-column flex-grow-1" aria-label="Photographer sidebar">
+      <a class="sidebar-nav-link {% if request.endpoint == 'photographer_dashboard.dashboard' %}active{% endif %}" href="{{ url_for('photographer_dashboard.dashboard') }}">
+        <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+      </a>
+      <a class="sidebar-nav-link {% if request.endpoint == 'photographer_dashboard.bookings' %}active{% endif %}" href="{{ url_for('photographer_dashboard.bookings') }}">
+        <i class="bi bi-calendar2-check"></i><span>My Bookings</span>
+      </a>
+      <a class="sidebar-nav-link {% if request.endpoint == 'photographer_dashboard.notifications' %}active{% endif %}" href="{{ url_for('photographer_dashboard.notifications') }}">
+        <i class="bi bi-bell"></i><span>Notifications</span>
+      </a>
+      <a class="sidebar-nav-link {% if request.endpoint == 'photographer_dashboard.profile_page' %}active{% endif %}" href="{{ url_for('photographer_dashboard.profile_page') }}">
+        <i class="bi bi-person-badge"></i><span>My Profile</span>
+      </a>
+      <a class="sidebar-nav-link {% if request.endpoint == 'photographer_dashboard.settings' %}active{% endif %}" href="{{ url_for('photographer_dashboard.settings') }}">
+        <i class="bi bi-gear"></i><span>Settings</span>
+      </a>
+    </nav>
+  {% elif current_user.role == 'admin' %}
+    <div class="sidebar-section-label">Admin Menu</div>
+    <nav class="nav flex-column flex-grow-1" aria-label="Admin sidebar">
+      <a class="sidebar-nav-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}" href="{{ url_for('admin.dashboard') }}">
+        <i class="bi bi-shield-check"></i><span>Dashboard</span>
+      </a>
+      <a class="sidebar-nav-link {% if request.blueprint == 'photographers' %}active{% endif %}" href="{{ url_for('photographers.listing') }}">
+        <i class="bi bi-camera"></i><span>Photographers</span>
+      </a>
+    </nav>
+  {% endif %}
+
+  <div class="mt-auto pt-3 border-top border-secondary border-opacity-25">
+    <form method="post" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="sidebar-nav-link sidebar-logout-btn">
+        <i class="bi bi-box-arrow-right"></i><span>Logout</span>
+      </button>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Notifications — CaptureMoments{% endblock %}
+{% block content %}
+<section class="section-dark py-4">
+  <div class="container">
+    <p class="eyebrow-gold mb-1">Activity Feed</p>
+    <h1 class="h2 mb-0">Notifications</h1>
+  </div>
+</section>
+
+<div class="container py-4">
+  <div class="card border-0 shadow-sm p-4">
+    <p class="small text-muted mb-4">
+      Booking activity updates shown below reflect your real booking records. In production (<code>APP_ENV=production</code>), AWS SNS also publishes updates to confirmed topic subscribers.
+    </p>
+
+    {% if notifications %}
+      <div class="list-group list-group-flush">
+        {% for n in notifications %}
+          <div class="list-group-item px-0 py-3 d-flex justify-content-between align-items-start flex-wrap gap-2">
+            <div>
+              <div class="fw-semibold">{{ n.title }}</div>
+              <div class="small text-muted">{{ n.detail }}</div>
+              <div class="small text-secondary mt-1">Updated: {{ n.timestamp[:19]|replace('T', ' ') }} UTC</div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge {% if n.status == 'Confirmed' %}bg-success{% elif n.status == 'Pending' %}bg-warning text-dark{% elif n.status in ('Rejected', 'Cancelled') %}bg-danger{% else %}bg-secondary{% endif %}">
+                {{ n.status }}
+              </span>
+              <a href="{{ url_for('bookings.confirmation', booking_id=n.booking_id) }}" class="btn btn-outline-dark btn-sm">View</a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-muted mb-0">No booking notifications yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

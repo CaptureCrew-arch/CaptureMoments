@@ -1,0 +1,48 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "CaptureMomentsDynamoDBTablesAndIndexes",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:GetItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:Query",
+        "dynamodb:Scan",
+        "dynamodb:DescribeTable",
+        "dynamodb:ConditionCheckItem"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:YOUR_REGION:YOUR_ACCOUNT_ID:table/capturemoments_users",
+        "arn:aws:dynamodb:YOUR_REGION:YOUR_ACCOUNT_ID:table/capturemoments_users/index/*",
+        "arn:aws:dynamodb:YOUR_REGION:YOUR_ACCOUNT_ID:table/capturemoments_photographers",
+        "arn:aws:dynamodb:YOUR_REGION:YOUR_ACCOUNT_ID:table/capturemoments_photographers/index/*",
+        "arn:aws:dynamodb:YOUR_REGION:YOUR_ACCOUNT_ID:table/capturemoments_availability",
+        "arn:aws:dynamodb:YOUR_REGION:YOUR_ACCOUNT_ID:table/capturemoments_bookings",
+        "arn:aws:dynamodb:YOUR_REGION:YOUR_ACCOUNT_ID:table/capturemoments_bookings/index/*",
+        "arn:aws:dynamodb:YOUR_REGION:YOUR_ACCOUNT_ID:table/capturemoments_slot_locks"
+      ]
+    },
+    {
+      "Sid": "CaptureMomentsSNSPublish",
+      "Effect": "Allow",
+      "Action": [
+        "sns:Publish"
+      ],
+      "Resource": "arn:aws:sns:YOUR_REGION:YOUR_ACCOUNT_ID:capturemoments-notifications"
+    },
+    {
+      "Sid": "CaptureMomentsCloudWatchLogs",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogGroup",
+        "logs:CreateLogStream",
+        "logs:PutLogEvents",
+        "logs:DescribeLogStreams"
+      ],
+      "Resource": "arn:aws:logs:YOUR_REGION:YOUR_ACCOUNT_ID:log-group:/capturemoments/*:*"
+    }
+  ]
+}

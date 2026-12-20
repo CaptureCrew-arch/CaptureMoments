@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}My Favorites — CaptureMoments{% endblock %}
+{% block content %}
+<section class="section-dark py-4">
+  <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div>
+      <p class="eyebrow-gold mb-1">Session Favorites</p>
+      <h1 class="h2 mb-0">Saved Photographers</h1>
+    </div>
+    <a href="{{ url_for('photographers.listing') }}" class="btn btn-gold btn-sm">Explore Photographers</a>
+  </div>
+</section>
+
+<div class="container py-4">
+  <p class="small text-muted mb-4">
+    Favorites are saved in your current browser session without modifying the DynamoDB schema.
+  </p>
+
+  {% if photographers %}
+    <div class="row g-4">
+      {% for p in photographers %}
+        <div class="col-md-6 col-lg-4">
+          <div class="photo-card h-100 d-flex flex-column">
+            <img src="{{ p.profile_image }}" alt="{{ p.name }}" class="photo-card-img">
+            <div class="p-4 flex-grow-1 d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge bg-dark text-warning">{{ p.primary_category }}</span>
+                <span class="sample-badge">Sample &#9733; {{ p.sample_rating }}</span>
+              </div>
+              <h2 class="h4 mb-1">{{ p.name }}</h2>
+              <p class="small text-muted mb-2">{{ p.location }} &middot; &#8377;{{ "%.0f"|format(p.price_per_hour) }}/hr</p>
+              <p class="small text-secondary flex-grow-1">{{ p.bio[:100] }}{% if p.bio|length > 100 %}...{% endif %}</p>
+              <div class="d-flex justify-content-between align-items-center pt-3 border-top gap-2">
+                <a href="{{ url_for('photographers.detail', photographer_id=p.photographer_id) }}" class="btn btn-outline-dark btn-sm">View Profile</a>
+                <a href="{{ url_for('bookings.book', photographer_id=p.photographer_id) }}" class="btn btn-gold btn-sm">Book Now</a>
+                <form method="post" action="{{ url_for('customer.toggle_favorite', photographer_id=p.photographer_id) }}" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-outline-danger btn-sm" title="Remove favorite"><i class="bi bi-trash"></i></button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card border-0 shadow-sm p-5 text-center">
+      <h2 class="h4">No saved favorites yet</h2>
+      <p class="text-muted mb-3">Click the heart icon on any photographer card or profile to save them here.</p>
+      <div><a href="{{ url_for('photographers.listing') }}" class="btn btn-gold">Explore Photographers</a></div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Booking Confirmed — CaptureMoments{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div class="card border-0 shadow-sm p-4 p-md-5 text-center">
+        <p class="eyebrow-gold mb-1">Booking Reference</p>
+        <h1 class="h2 mb-2">Request Submitted</h1>
+        <p class="text-muted mb-4">
+          Your slot has been atomically reserved while waiting for confirmation from {{ booking.photographer_name }}.
+        </p>
+
+        <div class="text-start border rounded p-3 bg-light mb-4">
+          <div class="row g-2 small">
+            <div class="col-sm-4 fw-semibold">Booking ID</div>
+            <div class="col-sm-8 font-monospace">{{ booking.booking_id }}</div>
+
+            <div class="col-sm-4 fw-semibold">Status</div>
+            <div class="col-sm-8"><span class="badge bg-warning text-dark">{{ booking.status }}</span></div>
+
+            <div class="col-sm-4 fw-semibold">Photographer</div>
+            <div class="col-sm-8">{{ booking.photographer_name }}</div>
+
+            <div class="col-sm-4 fw-semibold">Category</div>
+            <div class="col-sm-8">{{ booking.category }}</div>
+
+            <div class="col-sm-4 fw-semibold">Date &amp; Slot</div>
+            <div class="col-sm-8">{{ booking.session_date }} &middot; {{ booking.time_slot }} ({{ booking.photographer_timezone }})</div>
+
+            <div class="col-sm-4 fw-semibold">Location</div>
+            <div class="col-sm-8">{{ booking.event_location }}</div>
+
+            <div class="col-sm-4 fw-semibold">Verified Price</div>
+            <div class="col-sm-8 fw-bold">&#8377;{{ "%.2f"|format(booking.price) }}/hr</div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-center gap-3">
+          {% if current_user.role == 'customer' %}
+            <a href="{{ url_for('customer.dashboard') }}" class="btn btn-gold">Go to My Bookings</a>
+          {% endif %}
+          <a href="{{ url_for('photographers.listing') }}" class="btn btn-outline-dark">Browse More Photographers</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

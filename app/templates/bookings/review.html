@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Review Booking — CaptureMoments{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div class="card border-0 shadow-sm p-4 p-md-5">
+        <p class="eyebrow-gold mb-1">Step 2 of 2</p>
+        <h1 class="h2 mb-3">Review &amp; Confirm Request</h1>
+        <p class="text-muted small mb-4">
+          Please double-check your session details. The hourly price is verified directly from the photographer's server record.
+        </p>
+
+        <dl class="row border rounded p-3 bg-light mb-4">
+          <dt class="col-sm-4">Photographer</dt>
+          <dd class="col-sm-8">{{ photographer.name }} ({{ photographer.location }})</dd>
+
+          <dt class="col-sm-4">Category</dt>
+          <dd class="col-sm-8">{{ form.category.data }}</dd>
+
+          <dt class="col-sm-4">Session Date</dt>
+          <dd class="col-sm-8">{{ form.session_date.data }}</dd>
+
+          <dt class="col-sm-4">Time Slot</dt>
+          <dd class="col-sm-8">{{ form.time_slot.data }} ({{ photographer.timezone }})</dd>
+
+          <dt class="col-sm-4">Event Location</dt>
+          <dd class="col-sm-8">{{ form.event_location.data }}</dd>
+
+          <dt class="col-sm-4">Requirements</dt>
+          <dd class="col-sm-8">{{ form.requirements.data or "None specified" }}</dd>
+
+          <dt class="col-sm-4 border-top pt-2 mt-2">Verified Rate</dt>
+          <dd class="col-sm-8 border-top pt-2 mt-2 fw-bold fs-5">&#8377;{{ "%.2f"|format(server_price) }}/hr</dd>
+        </dl>
+
+        <form method="post" action="{{ url_for('bookings.submit', photographer_id=photographer.photographer_id) }}">
+          {{ form.hidden_tag() }}
+          <input type="hidden" name="category" value="{{ form.category.data }}">
+          <input type="hidden" name="session_date" value="{{ form.session_date.data }}">
+          <input type="hidden" name="time_slot" value="{{ form.time_slot.data }}">
+          <input type="hidden" name="event_location" value="{{ form.event_location.data }}">
+          <input type="hidden" name="requirements" value="{{ form.requirements.data or '' }}">
+
+          <div class="d-flex justify-content-between">
+            <a href="{{ url_for('bookings.book', photographer_id=photographer.photographer_id, category=form.category.data, date=form.session_date.data, time_slot=form.time_slot.data, event_location=form.event_location.data, requirements=form.requirements.data or '') }}" class="btn btn-outline-secondary">Edit Details</a>
+            <button type="submit" class="btn btn-gold btn-lg">Confirm &amp; Submit Booking</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% block title %}CaptureMoments — A Photography Booking Platform{% endblock %}
+{% block content %}
+<section class="hero-section">
+  <img src="{{ url_for('static', filename='images/hero-camera.jpg') }}" alt="Photographer holding a camera" class="hero-bg">
+  <div class="hero-overlay"></div>
+  <div class="container hero-content py-5">
+    <div class="row">
+      <div class="col-lg-8">
+        <p class="eyebrow-gold mb-2">CaptureMoments &ndash; A Photography Booking Platform</p>
+        <h1 class="display-3 fw-bold mb-3">Capture Your Moments, Preserve Your Memories.</h1>
+        <p class="lead text-light opacity-75 mb-4" style="max-width: 640px;">
+          Find talented photographers for your special occasions and book your perfect photography session.
+        </p>
+        <div class="d-flex flex-wrap gap-3 align-items-center">
+          <a href="{{ url_for('photographers.listing') }}" class="btn btn-gold btn-lg px-4">
+            <i class="bi bi-compass me-2"></i>Explore Photographers
+          </a>
+          {% if not current_user.is_authenticated %}
+            <a href="{{ url_for('auth.register') }}" class="btn btn-outline-light btn-lg px-4">Join Now</a>
+          {% endif %}
+        </div>
+        <p class="small text-light opacity-75 mt-4 mb-0">
+          <i class="bi bi-stars text-warning me-1"></i> Developed by <strong>Capture C Crew</strong>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-5 bg-white border-bottom" id="categories">
+  <div class="container">
+    <div class="text-center mb-5">
+      <p class="eyebrow-gold mb-1">Occasions &amp; Styles</p>
+      <h2 class="display-5 mb-2">Explore Photography Categories</h2>
+      <p class="text-muted mx-auto" style="max-width: 620px;">
+        Choose an occasion to view approved photographers who offer that specialty.
+      </p>
+    </div>
+    <div class="row g-4">
+      {% for cat in showcase_categories %}
+        <div class="col-sm-6 col-lg-3">
+          <div class="category-card h-100 d-flex flex-column">
+            <a href="{{ url_for('photographers.listing', category=cat.slug) }}" class="text-decoration-none">
+              <div class="category-card-img-wrap">
+                <img src="{{ cat.image }}" alt="{{ cat.title }}" class="category-card-img">
+              </div>
+            </a>
+            <div class="p-3 p-md-4 d-flex flex-column flex-grow-1">
+              <h3 class="h4 mb-2">{{ cat.title }}</h3>
+              <p class="small text-muted flex-grow-1 mb-3">{{ cat.description }}</p>
+              <a href="{{ url_for('photographers.listing', category=cat.slug) }}" class="btn btn-outline-dark btn-sm w-100">
+                Explore <i class="bi bi-arrow-right ms-1"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+      <div>
+        <p class="eyebrow-gold mb-1">Featured Talent</p>
+        <h2 class="display-6 mb-0">Approved Photographers</h2>
+      </div>
+      <a href="{{ url_for('photographers.listing') }}" class="btn btn-outline-dark btn-sm">View Full Directory &rarr;</a>
+    </div>
+
+    {% if featured_photographers %}
+      <div class="row g-4">
+        {% for p in featured_photographers %}
+          <div class="col-md-4">
+            <div class="photo-card h-100 d-flex flex-column">
+              <img src="{{ p.profile_image }}" alt="{{ p.name }}" class="photo-card-img">
+              <div class="p-4 flex-grow-1 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="badge bg-dark text-warning">{{ p.primary_category }}</span>
+                  <span class="sample-badge" title="Sample demonstration rating">Sample &#9733; {{ p.sample_rating }}</span>
+                </div>
+                <h3 class="h4 mb-1">{{ p.name }}</h3>
+                <p class="text-muted small mb-2">{{ p.location }} &middot; {{ p.experience_years }} yrs exp.</p>
+                <p class="small text-secondary flex-grow-1">{{ p.bio[:110] }}{% if p.bio|length > 110 %}...{% endif %}</p>
+                <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                  <strong class="fs-5">&#8377;{{ "%.0f"|format(p.price_per_hour) }}<span class="small fw-normal text-muted">/hr</span></strong>
+                  <div class="d-flex gap-2">
+                    <a href="{{ url_for('photographers.detail', photographer_id=p.photographer_id) }}" class="btn btn-outline-dark btn-sm">View Profile</a>
+                    {% if not current_user.is_authenticated or current_user.role == 'customer' %}
+                      <a href="{{ url_for('bookings.book', photographer_id=p.photographer_id) }}" class="btn btn-gold btn-sm">Book Now</a>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="alert alert-light border">
+        No featured photographers are currently approved.
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section-dark py-5">
+  <div class="container">
+    <div class="text-center mb-5">
+      <p class="eyebrow-gold mb-1">Booking Journey</p>
+      <h2 class="display-6 text-white">How CaptureMoments Works</h2>
+    </div>
+    <div class="row g-4 justify-content-center">
+      {% for item in how_it_works %}
+        <div class="col-md-6 col-lg-4">
+          <div class="p-4 rounded border border-secondary border-opacity-50 h-100">
+            <div class="step-number mb-3">{{ item.step }}</div>
+            <h3 class="h4 text-white">{{ item.title }}</h3>
+            <p class="text-light opacity-75 small mb-0">{{ item.description }}</p>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="py-5 bg-white border-top border-bottom">
+  <div class="container">
+    <div class="text-center mb-5">
+      <p class="eyebrow-gold mb-1">Platform Highlights</p>
+      <h2 class="display-6">Why Choose CaptureMoments?</h2>
+    </div>
+    <div class="row g-4 justify-content-center">
+      {% for w in why_choose %}
+        <div class="col-md-6 col-lg-4">
+          <div class="why-card">
+            <div class="why-icon mb-3"><i class="bi {{ w.icon }}"></i></div>
+            <h3 class="h4 mb-2">{{ w.title }}</h3>
+            <p class="small text-muted mb-0">{{ w.description }}</p>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+      <div>
+        <p class="eyebrow-gold mb-1">Sample Client Stories</p>
+        <h2 class="display-6 mb-0">Testimonials <span class="sample-badge ms-2 align-middle">Sample Data</span></h2>
+      </div>
+      <span class="small text-muted">Project by <strong>Capture C Crew</strong></span>
+    </div>
+    <div class="row g-4">
+      {% for t in testimonials %}
+        <div class="col-md-4">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4 d-flex flex-column">
+              <p class="fst-italic text-secondary flex-grow-1">"{{ t.quote }}"</p>
+              <div class="pt-3 border-top">
+                <div class="fw-semibold">{{ t.author }}</div>
+                <div class="small text-muted">{{ t.category }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

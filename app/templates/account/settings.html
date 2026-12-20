@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Settings — CaptureMoments{% endblock %}
+{% block content %}
+<section class="section-dark py-4">
+  <div class="container">
+    <p class="eyebrow-gold mb-1">Preferences &amp; Security</p>
+    <h1 class="h2 mb-0">Account Settings</h1>
+  </div>
+</section>
+
+<div class="container py-4">
+  <div class="row g-4 justify-content-center">
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm p-4 h-100">
+        <h2 class="h4 mb-1">Change Password</h2>
+        <p class="small text-muted mb-3">Verify your current password before setting a new one (minimum 8 characters).</p>
+        <form method="post" action="{{ password_action }}" novalidate>
+          {{ password_form.hidden_tag() }}
+          <div class="mb-3">
+            {{ password_form.current_password.label(class="form-label small fw-semibold") }}
+            <div class="input-group">
+              {{ password_form.current_password(class="form-control", autocomplete="current-password", id="settingsCurrentPw") }}
+              <button class="btn btn-outline-secondary toggle-password" type="button" data-target="settingsCurrentPw">Show</button>
+            </div>
+            {% for err in password_form.current_password.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+          </div>
+          <div class="mb-3">
+            {{ password_form.new_password.label(class="form-label small fw-semibold") }}
+            <div class="input-group">
+              {{ password_form.new_password(class="form-control", autocomplete="new-password", id="settingsNewPw") }}
+              <button class="btn btn-outline-secondary toggle-password" type="button" data-target="settingsNewPw">Show</button>
+            </div>
+            {% for err in password_form.new_password.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+          </div>
+          <div class="mb-4">
+            {{ password_form.confirm_new_password.label(class="form-label small fw-semibold") }}
+            <div class="input-group">
+              {{ password_form.confirm_new_password(class="form-control", autocomplete="new-password", id="settingsConfirmPw") }}
+              <button class="btn btn-outline-secondary toggle-password" type="button" data-target="settingsConfirmPw">Show</button>
+            </div>
+            {% for err in password_form.confirm_new_password.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+          </div>
+          {{ password_form.submit(class="btn btn-gold") }}
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm p-4 h-100">
+        <h2 class="h4 mb-3">Security &amp; Notification Info</h2>
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">Signed-in Account</div>
+              <div class="small text-muted">{{ current_user.email }} ({{ current_user.role|title }})</div>
+            </div>
+            <span class="badge bg-success">Protected Session</span>
+          </li>
+          <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">CSRF &amp; Password Hashing</div>
+              <div class="small text-muted">Active on all forms using Werkzeug password hashes and Flask-WTF CSRF tokens.</div>
+            </div>
+            <span class="badge bg-dark">Enabled</span>
+          </li>
+          <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">Email Notifications (AWS SNS)</div>
+              <div class="small text-muted">
+                {% if config.APP_ENV == 'production' %}
+                  Live AWS SNS active; email delivery requires confirming your SNS topic subscription email.
+                {% else %}
+                  Running in local mode (<code>APP_ENV=local</code>); notifications are simulated locally.
+                {% endif %}
+              </div>
+            </div>
+            <span class="badge bg-secondary">{{ config.APP_ENV }}</span>
+          </li>
+          {% if profile is defined %}
+            <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+              <div>
+                <div class="fw-semibold">Studio Timezone &amp; Approval</div>
+                <div class="small text-muted">{{ profile.timezone }} &middot; Status: {{ profile.approval_status|title }}</div>
+              </div>
+              <a href="{{ url_for('photographer_dashboard.profile_page') }}" class="btn btn-outline-dark btn-sm">Edit Studio Profile</a>
+            </li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

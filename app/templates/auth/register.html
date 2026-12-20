@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Create Account — CaptureMoments{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-4 p-md-5">
+          <h1 class="h2 mb-1">Join CaptureMoments</h1>
+          <p class="text-muted mb-4">Register as a Customer or apply as a Photographer.</p>
+          <form method="post" novalidate>
+            {{ form.hidden_tag() }}
+            <div class="mb-3">
+              {{ form.name.label(class="form-label") }}
+              {{ form.name(class="form-control", placeholder="Aarav Mehta", autocomplete="name") }}
+              {% for err in form.name.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="mb-3">
+              {{ form.email.label(class="form-label") }}
+              {{ form.email(class="form-control", placeholder="you@example.com", autocomplete="email") }}
+              {% for err in form.email.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="mb-3">
+              {{ form.role.label(class="form-label") }}
+              {{ form.role(class="form-select", id="roleSelect") }}
+              {% for err in form.role.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                {{ form.password.label(class="form-label") }}
+                <div class="input-group">
+                  {{ form.password(class="form-control", autocomplete="new-password", id="regPassword") }}
+                  <button class="btn btn-outline-secondary toggle-password" type="button" data-target="regPassword">Show</button>
+                </div>
+                <div class="form-text">Minimum 8 characters.</div>
+                {% for err in form.password.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                {{ form.confirm_password.label(class="form-label") }}
+                <div class="input-group">
+                  {{ form.confirm_password(class="form-control", autocomplete="new-password", id="regConfirmPassword") }}
+                  <button class="btn btn-outline-secondary toggle-password" type="button" data-target="regConfirmPassword">Show</button>
+                </div>
+                {% for err in form.confirm_password.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+              </div>
+            </div>
+
+            <div id="photographerFields" class="border rounded p-3 mb-4 bg-light" style="display: none;">
+              <h2 class="h5 mb-3">Photographer Studio Details</h2>
+              <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                  {{ form.primary_category.label(class="form-label") }}
+                  {{ form.primary_category(class="form-select") }}
+                </div>
+                <div class="col-md-6">
+                  {{ form.location.label(class="form-label") }}
+                  {{ form.location(class="form-control", placeholder="Mumbai (required)") }}
+                  {% for err in form.location.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                </div>
+              </div>
+              <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                  {{ form.experience_years.label(class="form-label") }}
+                  {{ form.experience_years(class="form-control") }}
+                </div>
+                <div class="col-md-6">
+                  {{ form.price_per_hour.label(class="form-label") }}
+                  {{ form.price_per_hour(class="form-control") }}
+                </div>
+              </div>
+              <div>
+                {{ form.bio.label(class="form-label") }}
+                {{ form.bio(class="form-control", rows=3, placeholder="Describe your style and gear...") }}
+              </div>
+              <p class="small text-muted mt-2 mb-0">
+                Photographer profiles begin in <strong>Pending</strong> status until approved by an Admin.
+              </p>
+            </div>
+
+            <div class="d-grid">
+              {{ form.submit(class="btn btn-gold btn-lg") }}
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+  (function () {
+    const roleSelect = document.getElementById("roleSelect");
+    const extra = document.getElementById("photographerFields");
+    function toggleFields() {
+      extra.style.display = roleSelect.value === "photographer" ? "block" : "none";
+    }
+    roleSelect.addEventListener("change", toggleFields);
+    toggleFields();
+  })();
+</script>
+{% endblock %}

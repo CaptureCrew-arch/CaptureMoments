@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% block title %}Admin Console — CaptureMoments{% endblock %}
+{% block content %}
+<section class="bg-dark text-white py-4">
+  <div class="container">
+    <p class="eyebrow-gold mb-1">Administration</p>
+    <h1 class="h2 mb-0">Platform Oversight Console</h1>
+  </div>
+</section>
+
+<div class="container py-4">
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="card border-0 shadow-sm p-3">
+        <div class="small text-muted">Customers</div>
+        <div class="fs-3 fw-bold">{{ stats.total_customers }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card border-0 shadow-sm p-3">
+        <div class="small text-muted">Approved Photographers</div>
+        <div class="fs-3 fw-bold">{{ stats.approved_photographers }} / {{ stats.total_photographers }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card border-0 shadow-sm p-3">
+        <div class="small text-muted">Pending Approvals</div>
+        <div class="fs-3 fw-bold text-warning">{{ stats.pending_photographers }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card border-0 shadow-sm p-3">
+        <div class="small text-muted">Total Bookings</div>
+        <div class="fs-3 fw-bold">{{ stats.total_bookings }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm p-4 mb-4">
+    <h2 class="h4 mb-3">Photographers</h2>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Location</th>
+            <th>Rate</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in photographers %}
+            <tr>
+              <td class="fw-semibold">{{ p.name }}</td>
+              <td>{{ p.primary_category }}</td>
+              <td>{{ p.location }}</td>
+              <td>&#8377;{{ "%.0f"|format(p.price_per_hour) }}</td>
+              <td>
+                <span class="badge {% if p.approval_status == 'approved' %}bg-success{% elif p.approval_status == 'pending' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                  {{ p.approval_status|title }}
+                </span>
+              </td>
+              <td class="text-end">
+                <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#review-{{ p.photographer_id }}">
+                  Review
+                </button>
+                {% if p.approval_status != 'approved' %}
+                  <form method="post" action="{{ url_for('admin.update_photographer_status', photographer_id=p.photographer_id) }}" class="d-inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="approval_status" value="approved">
+                    <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                  </form>
+                {% endif %}
+                {% if p.approval_status != 'rejected' %}
+                  <form method="post" action="{{ url_for('admin.update_photographer_status', photographer_id=p.photographer_id) }}" class="d-inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="approval_status" value="rejected">
+                    <button type="submit" class="btn btn-warning btn-sm">Reject</button>
+                  </form>
+                {% endif %}
+                {% if p.approval_status != 'deactivated' %}
+                  <form method="post" action="{{ url_for('admin.update_photographer_status', photographer_id=p.photographer_id) }}" class="d-inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="approval_status" value="deactivated">
+                    <button type="submit" class="btn btn-outline-danger btn-sm">Deactivate</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+            <tr class="collapse bg-light" id="review-{{ p.photographer_id }}">
+              <td colspan="6" class="small">
+                <div><strong>Specialties:</strong> {{ p.categories|join(', ') }} &middot; <strong>Experience:</strong> {{ p.experience_years }} yrs &middot; <strong>Portfolio images:</strong> {{ p.portfolio_images|length }}</div>
+                <div class="text-muted mt-1"><strong>Bio:</strong> {{ p.bio }}</div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm p-4 mb-4">
+    <h2 class="h4 mb-3">Customers</h2>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>User ID</th>
+            <th>Status</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in customers %}
+            <tr>
+              <td>{{ c.name }}</td>
+              <td class="font-monospace small">{{ c.user_id }}</td>
+              <td><span class="badge {% if c.is_active %}bg-success{% else %}bg-secondary{% endif %}">{{ "Active" if c.is_active else "Inactive" }}</span></td>
+              <td class="text-end">
+                <form method="post" action="{{ url_for('admin.toggle_customer_active', user_id=c.user_id) }}" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-outline-dark btn-sm">{{ "Deactivate" if c.is_active else "Activate" }}</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm p-4">
+    <h2 class="h4 mb-3">All Bookings</h2>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Customer</th>
+            <th>Photographer</th>
+            <th>Date &amp; Slot</th>
+            <th>Price</th>
+            <th>Status</th>
+            <th class="text-end">Admin Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in bookings %}
+            <tr>
+              <td class="font-monospace small">{{ b.booking_id[:8] }}</td>
+              <td>{{ b.customer_name or b.customer_id[:8] }}</td>
+              <td>{{ b.photographer_name or b.photographer_id[:8] }}</td>
+              <td>{{ b.session_date }} &middot; {{ b.time_slot }}</td>
+              <td>&#8377;{{ "%.2f"|format(b.price) }}</td>
+              <td><span class="badge bg-dark">{{ b.status }}</span></td>
+              <td class="text-end">
+                {% if b.status == 'Pending' %}
+                  <form method="post" action="{{ url_for('bookings.update_status', booking_id=b.booking_id) }}" class="d-inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="target_status" value="Confirmed">
+                    <button type="submit" class="btn btn-success btn-sm">Confirm</button>
+                  </form>
+                  <form method="post" action="{{ url_for('bookings.update_status', booking_id=b.booking_id) }}" class="d-inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="target_status" value="Rejected">
+                    <button type="submit" class="btn btn-outline-danger btn-sm">Reject</button>
+                  </form>
+                {% elif b.status == 'Confirmed' %}
+                  <form method="post" action="{{ url_for('bookings.update_status', booking_id=b.booking_id) }}" class="d-inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="target_status" value="Completed">
+                    <button type="submit" class="btn btn-outline-dark btn-sm">Complete</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

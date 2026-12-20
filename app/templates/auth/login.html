@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Sign In — CaptureMoments{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-4 p-md-5">
+          <h1 class="h2 mb-1">Welcome Back</h1>
+          <p class="text-muted mb-4">Sign in to manage your bookings and studio schedule.</p>
+          <form method="post" novalidate>
+            {{ form.hidden_tag() }}
+            <div class="mb-3">
+              {{ form.email.label(class="form-label") }}
+              {{ form.email(class="form-control", placeholder="you@example.com", autocomplete="email") }}
+              {% for err in form.email.errors %}
+                <div class="text-danger small mt-1">{{ err }}</div>
+              {% endfor %}
+            </div>
+            <div class="mb-2">
+              {{ form.password.label(class="form-label") }}
+              <div class="input-group">
+                {{ form.password(class="form-control", placeholder="Your password", autocomplete="current-password", id="loginPassword") }}
+                <button class="btn btn-outline-secondary toggle-password" type="button" data-target="loginPassword">Show</button>
+              </div>
+              {% for err in form.password.errors %}
+                <div class="text-danger small mt-1">{{ err }}</div>
+              {% endfor %}
+            </div>
+            <div class="text-end mb-4">
+              <a href="{{ url_for('auth.forgot_password') }}" class="small text-decoration-none">Forgot Password?</a>
+            </div>
+            <div class="d-grid">
+              {{ form.submit(class="btn btn-gold btn-lg") }}
+            </div>
+          </form>
+          <hr class="my-4">
+          <p class="text-center small mb-0">
+            New to CaptureMoments? <a href="{{ url_for('auth.register') }}">Create an account</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

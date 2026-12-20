@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}Studio Dashboard — CaptureMoments{% endblock %}
+{% block content %}
+<section class="bg-dark text-white py-4">
+  <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div>
+      <p class="eyebrow-gold mb-1">Photographer Studio</p>
+      <h1 class="h2 mb-0">{{ profile.name }}</h1>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <span class="badge {% if profile.approval_status == 'approved' %}bg-success{% elif profile.approval_status == 'pending' %}bg-warning text-dark{% else %}bg-danger{% endif %} fs-6">
+        Status: {{ profile.approval_status|title }}
+      </span>
+      <a href="{{ url_for('photographer_dashboard.profile_page', edit='1') }}" class="btn btn-gold btn-sm">
+        <i class="bi bi-pencil-square me-1"></i>Edit Profile
+      </a>
+    </div>
+  </div>
+</section>
+
+<div class="container py-4">
+  {% if profile.approval_status == 'pending' %}
+    <div class="alert alert-warning">
+      Your profile is currently <strong>Pending Admin Approval</strong>. You can prepare your portfolio and availability now; your profile will appear in public searches once approved.
+    </div>
+  {% elif profile.approval_status == 'rejected' %}
+    <div class="alert alert-danger">
+      Your profile was <strong>Rejected</strong> by an administrator and is hidden from public searches. Please review your bio, pricing, and portfolio details below and contact the platform administrator for re-review.
+    </div>
+  {% elif profile.approval_status == 'deactivated' %}
+    <div class="alert alert-danger">
+      Your profile is currently <strong>Deactivated</strong> and hidden from public listings. Contact the platform administrator for reactivation.
+    </div>
+  {% endif %}
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card border-0 shadow-sm p-4 mb-4">
+        <h2 class="h4 mb-3">Pending Booking Requests ({{ pending_requests|length }})</h2>
+        {% if pending_requests %}
+          {% for b in pending_requests %}
+            <div class="border rounded p-3 mb-3 bg-light">
+              <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                <div>
+                  <div class="fw-bold">{{ b.customer_name or "Customer" }} &middot; {{ b.category }}</div>
+                  <div class="small text-muted">{{ b.session_date }} &middot; {{ b.time_slot }} ({{ b.photographer_timezone }})</div>
+                  <div class="small">Location: {{ b.event_location }}</div>
+                  {% if b.requirements %}<div class="small text-secondary mt-1">Notes: {{ b.requirements }}</div>{% endif %}
+                </div>
+                <div class="text-end">
+                  <div class="fw-bold mb-2">&#8377;{{ "%.2f"|format(b.price) }}</div>
+                  <form method="post" action="{{ url_for('bookings.update_status', booking_id=b.booking_id) }}" class="d-inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="target_status" value="Confirmed">
+                    <button type="submit" class="btn btn-success btn-sm">Accept</button>
+                  </form>
+                  <form method="post" action="{{ url_for('bookings.update_status', booking_id=b.booking_id) }}" class="d-inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="target_status" value="Rejected">
+                    <button type="submit" class="btn btn-outline-danger btn-sm">Reject</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted mb-0">No pending requests.</p>
+        {% endif %}
+      </div>
+
+      <div class="card border-0 shadow-sm p-4 mb-4">
+        <h2 class="h4 mb-3">Confirmed Upcoming Sessions ({{ upcoming_sessions|length }})</h2>
+        {% if upcoming_sessions %}
+          {% for b in upcoming_sessions %}
+            <div class="border rounded p-3 mb-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+              <div>
+                <div class="fw-semibold">{{ b.customer_name or "Customer" }} &middot; {{ b.category }}</div>
+                <div class="small text-muted">{{ b.session_date }} &middot; {{ b.time_slot }} &middot; {{ b.event_location }}</div>
+              </div>
+              <form method="post" action="{{ url_for('bookings.update_status', booking_id=b.booking_id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="target_status" value="Completed">
+                <button type="submit" class="btn btn-outline-dark btn-sm">Mark Completed</button>
+              </form>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted mb-0">No confirmed sessions yet.</p>
+        {% endif %}
+      </div>
+
+      <div class="card border-0 shadow-sm p-4">
+        <h2 class="h4 mb-3">Manage Profile &amp; Portfolio</h2>
+        <form method="post" action="{{ url_for('photographer_dashboard.update_profile') }}">
+          {{ profile_form.hidden_tag() }}
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">{{ profile_form.name.label(class="form-label small fw-semibold") }}{{ profile_form.name(class="form-control") }}</div>
+            <div class="col-md-6">{{ profile_form.primary_category.label(class="form-label small fw-semibold") }}{{ profile_form.primary_category(class="form-select") }}</div>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">{{ profile_form.location.label(class="form-label small fw-semibold") }}{{ profile_form.location(class="form-control") }}</div>
+            <div class="col-md-6">{{ profile_form.timezone.label(class="form-label small fw-semibold") }}{{ profile_form.timezone(class="form-control") }}</div>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">{{ profile_form.experience_years.label(class="form-label small fw-semibold") }}{{ profile_form.experience_years(class="form-control") }}</div>
+            <div class="col-md-6">{{ profile_form.price_per_hour.label(class="form-label small fw-semibold") }}{{ profile_form.price_per_hour(class="form-control") }}</div>
+          </div>
+          <div class="mb-3">{{ profile_form.extra_categories.label(class="form-label small fw-semibold") }}{{ profile_form.extra_categories(class="form-control") }}</div>
+          <div class="mb-3">{{ profile_form.profile_image.label(class="form-label small fw-semibold") }}{{ profile_form.profile_image(class="form-control") }}</div>
+          <div class="mb-3">{{ profile_form.portfolio_images.label(class="form-label small fw-semibold") }}{{ profile_form.portfolio_images(class="form-control", rows=3) }}</div>
+          <div class="mb-3">{{ profile_form.bio.label(class="form-label small fw-semibold") }}{{ profile_form.bio(class="form-control", rows=3) }}</div>
+          {{ profile_form.submit(class="btn btn-gold") }}
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card border-0 shadow-sm p-4 mb-4">
+        <h2 class="h4 mb-3">Manage Availability Slots</h2>
+        <form method="post" action="{{ url_for('photographer_dashboard.add_availability') }}" class="row g-2 mb-4">
+          {{ availability_form.hidden_tag() }}
+          <div class="col-6">{{ availability_form.date(class="form-control", type="date") }}</div>
+          <div class="col-6">{{ availability_form.time_slot(class="form-select") }}</div>
+          <div class="col-12 d-grid">{{ availability_form.submit(class="btn btn-charcoal") }}</div>
+        </form>
+
+        {% if slots %}
+          <ul class="list-group list-group-flush">
+            {% for s in slots %}
+              <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                <span><strong>{{ s.date }}</strong> &middot; {{ s.time_slot }}</span>
+                <form method="post" action="{{ url_for('photographer_dashboard.delete_availability') }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="date" value="{{ s.date }}">
+                  <input type="hidden" name="time_slot" value="{{ s.time_slot }}">
+                  <button type="submit" class="btn btn-outline-danger btn-sm">Remove</button>
+                </form>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted small mb-0">No availability slots configured yet.</p>
+        {% endif %}
+      </div>
+
+      <div class="card border-0 shadow-sm p-4">
+        <h2 class="h4 mb-3">History ({{ past_or_closed|length }})</h2>
+        {% if past_or_closed %}
+          {% for b in past_or_closed %}
+            <div class="border-bottom py-2 d-flex justify-content-between">
+              <span class="small">{{ b.session_date }} &middot; {{ b.customer_name or "Customer" }}</span>
+              <span class="badge bg-secondary">{{ b.status }}</span>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted small mb-0">No completed or closed bookings yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}My Bookings — CaptureMoments{% endblock %}
+{% block content %}
+<section class="section-dark py-4">
+  <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div>
+      <p class="eyebrow-gold mb-1">Photographer Studio</p>
+      <h1 class="h2 mb-0">Booking Requests &amp; Sessions</h1>
+    </div>
+    <a href="{{ url_for('photographer_dashboard.dashboard') }}" class="btn btn-gold btn-sm">Back to Dashboard</a>
+  </div>
+</section>
+
+<div class="container py-4">
+  <div class="card border-0 shadow-sm p-4 mb-4">
+    <h2 class="h4 mb-3">Pending Requests ({{ pending_requests|length }})</h2>
+    {% if pending_requests %}
+      {% for b in pending_requests %}
+        <div class="border rounded p-3 mb-3 bg-light d-flex justify-content-between align-items-start flex-wrap gap-2">
+          <div>
+            <div class="fw-bold">{{ b.customer_name or "Customer" }} &middot; {{ b.category }}</div>
+            <div class="small text-muted">{{ b.session_date }} &middot; {{ b.time_slot }} ({{ b.photographer_timezone }})</div>
+            <div class="small">Location: {{ b.event_location }}</div>
+            {% if b.requirements %}<div class="small text-secondary mt-1">Notes: {{ b.requirements }}</div>{% endif %}
+          </div>
+          <div class="text-end">
+            <div class="fw-bold mb-2">&#8377;{{ "%.2f"|format(b.price) }}</div>
+            <form method="post" action="{{ url_for('bookings.update_status', booking_id=b.booking_id) }}" class="d-inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="target_status" value="Confirmed">
+              <button type="submit" class="btn btn-success btn-sm">Accept</button>
+            </form>
+            <form method="post" action="{{ url_for('bookings.update_status', booking_id=b.booking_id) }}" class="d-inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="target_status" value="Rejected">
+              <button type="submit" class="btn btn-outline-danger btn-sm">Reject</button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p class="text-muted mb-0">No pending requests.</p>
+    {% endif %}
+  </div>
+
+  <div class="card border-0 shadow-sm p-4 mb-4">
+    <h2 class="h4 mb-3">Confirmed Sessions ({{ upcoming_sessions|length }})</h2>
+    {% if upcoming_sessions %}
+      {% for b in upcoming_sessions %}
+        <div class="border rounded p-3 mb-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <div>
+            <div class="fw-semibold">{{ b.customer_name or "Customer" }} &middot; {{ b.category }}</div>
+            <div class="small text-muted">{{ b.session_date }} &middot; {{ b.time_slot }} &middot; {{ b.event_location }}</div>
+          </div>
+          <form method="post" action="{{ url_for('bookings.update_status', booking_id=b.booking_id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="target_status" value="Completed">
+            <button type="submit" class="btn btn-outline-dark btn-sm">Mark Completed</button>
+          </form>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p class="text-muted mb-0">No confirmed sessions yet.</p>
+    {% endif %}
+  </div>
+
+  <div class="card border-0 shadow-sm p-4">
+    <h2 class="h4 mb-3">History ({{ past_or_closed|length }})</h2>
+    {% if past_or_closed %}
+      {% for b in past_or_closed %}
+        <div class="border-bottom py-2 d-flex justify-content-between">
+          <span class="small">{{ b.session_date }} &middot; {{ b.customer_name or "Customer" }} ({{ b.category }})</span>
+          <span class="badge bg-secondary">{{ b.status }}</span>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p class="text-muted mb-0">No completed or closed bookings yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

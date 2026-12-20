@@ -1,0 +1,17 @@
+[Unit]
+Description=CaptureMoments Gunicorn Web Service
+After=network.target
+
+[Service]
+User=ubuntu
+Group=www-data
+WorkingDirectory=/opt/capturemoments
+EnvironmentFile=/opt/capturemoments/.env
+ExecStart=/opt/capturemoments/.venv/bin/gunicorn -c gunicorn.conf.py run:app
+Restart=always
+RestartSec=5
+StandardOutput=append:/var/log/capturemoments/app.log
+StandardError=append:/var/log/capturemoments/error.log
+
+[Install]
+WantedBy=multi-user.target

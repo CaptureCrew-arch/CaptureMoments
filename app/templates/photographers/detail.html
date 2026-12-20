@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}{{ photographer.name }} — CaptureMoments{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{{ url_for('main.home') }}">Home</a></li>
+      <li class="breadcrumb-item"><a href="{{ url_for('photographers.listing') }}">Photographers</a></li>
+      <li class="breadcrumb-item active">{{ photographer.name }}</li>
+    </ol>
+  </nav>
+
+  <div class="row g-4 align-items-start">
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm overflow-hidden">
+        <img src="{{ photographer.profile_image }}" alt="{{ photographer.name }}" class="w-100" style="height: 320px; object-fit: cover;">
+        <div class="card-body p-4">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="badge bg-dark text-warning">{{ photographer.primary_category }}</span>
+            <span class="sample-badge" title="Sample demonstration rating">Sample &#9733; {{ photographer.sample_rating }} ({{ photographer.sample_review_count }})</span>
+          </div>
+          <h1 class="h2 mb-1">{{ photographer.name }}</h1>
+          <p class="text-muted small mb-3">
+            {{ photographer.location }} &middot; {{ photographer.experience_years }} years experience
+          </p>
+          <p class="small text-secondary">{{ photographer.bio }}</p>
+          <div class="mb-3">
+            <div class="small fw-semibold mb-1">Specialties</div>
+            <div class="d-flex flex-wrap gap-1">
+              {% for c in photographer.categories %}
+                <span class="badge bg-light text-dark border">{{ c }}</span>
+              {% endfor %}
+            </div>
+          </div>
+          <div class="border-top pt-3 d-flex justify-content-between align-items-center gap-2">
+            <div>
+              <div class="small text-muted">Hourly Rate</div>
+              <div class="fs-4 fw-bold">&#8377;{{ "%.0f"|format(photographer.price_per_hour) }}</div>
+            </div>
+            {% if not current_user.is_authenticated or current_user.role == 'customer' %}
+              <a href="{{ url_for('bookings.book', photographer_id=photographer.photographer_id) }}" class="btn btn-gold btn-lg">Book Now</a>
+            {% elif current_user.user_id == photographer.photographer_id %}
+              <a href="{{ url_for('photographer_dashboard.dashboard') }}" class="btn btn-outline-dark btn-sm">Manage Studio</a>
+            {% endif %}
+          </div>
+          {% if current_user.is_authenticated and current_user.role == 'customer' %}
+            <form method="post" action="{{ url_for('customer.toggle_favorite', photographer_id=photographer.photographer_id) }}" class="mt-3 d-grid">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="next" value="{{ url_for('photographers.detail', photographer_id=photographer.photographer_id) }}">
+              <button type="submit" class="btn {% if is_favorite %}btn-outline-danger{% else %}btn-outline-dark{% endif %} btn-sm">
+                <i class="bi {% if is_favorite %}bi-heart-fill{% else %}bi-heart{% endif %} me-1"></i>
+                {% if is_favorite %}Saved in Favorites{% else %}Save to Favorites{% endif %}
+              </button>
+            </form>
+          {% endif %}
+          <div class="small text-muted mt-2">Local Timezone: {{ photographer.timezone }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm p-4 mb-4">
+        <h2 class="h3 mb-3">Portfolio Gallery</h2>
+        {% if photographer.portfolio_images %}
+          <div class="row g-3">
+            {% for img_url in photographer.portfolio_images %}
+              <div class="col-md-6">
+                <img src="{{ img_url }}" alt="{{ photographer.name }} portfolio work" class="portfolio-thumb shadow-sm">
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted mb-0">No portfolio gallery images uploaded yet.</p>
+        {% endif %}
+      </div>
+
+      <div class="card border-0 shadow-sm p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+          <h2 class="h3 mb-0">Photography Packages</h2>
+          <span class="sample-badge">Sample Estimates from Hourly Rate</span>
+        </div>
+        <p class="small text-muted mb-3">
+          Estimated from this photographer's verified hourly rate (&#8377;{{ "%.0f"|format(photographer.price_per_hour) }}/hr). Final bookings use the server-verified rate.
+        </p>
+        <div class="row g-3">
+          {% for pkg in sample_packages %}
+            <div class="col-md-4">
+              <div class="border rounded p-3 h-100 bg-light d-flex flex-column">
+                <div class="small fw-semibold text-uppercase text-muted">{{ pkg.duration }}</div>
+                <h3 class="h5 mt-1 mb-1">{{ pkg.name }}</h3>
+                <div class="fs-5 fw-bold mb-2">&#8377;{{ "%.0f"|format(pkg.price) }}</div>
+                <p class="small text-secondary mb-0 flex-grow-1">{{ pkg.description }}</p>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="card border-0 shadow-sm p-4" id="availability">
+        <h2 class="h3 mb-2">Available Dates &amp; Time Slots</h2>
+        <p class="text-muted small mb-3">
+          Times are shown in the photographer's local timezone ({{ photographer.timezone }}). Locked/booked slots are automatically hidden.
+        </p>
+        {% if slots_by_date %}
+          <div class="row g-3">
+            {% for dt, slots in slots_by_date.items() %}
+              <div class="col-md-6">
+                <div class="border rounded p-3 h-100 bg-light">
+                  <div class="fw-semibold mb-2">{{ dt }}</div>
+                  <div class="d-flex flex-wrap gap-2">
+                    {% for slot in slots %}
+                      {% if not current_user.is_authenticated or current_user.role == 'customer' %}
+                        <a href="{{ url_for('bookings.book', photographer_id=photographer.photographer_id, date=dt, time_slot=slot) }}" class="btn btn-outline-dark btn-sm">{{ slot }}</a>
+                      {% else %}
+                        <span class="badge bg-dark text-white">{{ slot }}</span>
+                      {% endif %}
+                    {% endfor %}
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted mb-0">No open availability slots listed right now.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
